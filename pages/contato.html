@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de material para drywall e forro. Calcule a quantidade exata de materiais necessários.">
+    <title>Calculadora de Material - NPJ</title>
+    <link rel="icon" href="../imagens/logo.jpg" type="image/jpeg">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e0e7ff;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: #6b7280;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: #d4a530;
+            border-bottom-color: #d4a530;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .resultado-image {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .calculator-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #d4a530;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .buttons-group button {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-calcular {
+            background: #d4a530;
+            color: white;
+        }
+
+        .btn-calcular:hover {
+            background: #b8860b;
+            transform: translateY(-2px);
+        }
+
+        .btn-limpar {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .btn-limpar:hover {
+            background: #d1d5db;
+        }
+
+        .resultado {
+            background: linear-gradient(135deg, #f0f9ff 0%, #fef3c7 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            border-left: 4px solid #d4a530;
+        }
+
+        .resultado-item {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(212, 165, 48, 0.2);
+        }
+
+        .resultado-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .resultado-label {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .resultado-valor {
+            color: #1f2937;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .btn-acao {
+            background: #d4a530;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-acao:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-acao:active {
+            transform: translateY(0);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+        }
+
+        .btn-whatsapp:hover {
+            background: #20BA5A;
+        }
+
+        .btn-download {
+            background: #d4a530;
+        }
+
+        .btn-download:hover {
+            background: #b8860b;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+                gap: 0;
+                border-bottom: none;
+            }
+
+            .tab-btn {
+                border-bottom: 2px solid #e0e7ff;
+                padding: 1rem;
+                text-align: left;
+            }
+
+            .buttons-group {
+                flex-direction: column;
+            }
+
+            .btn-acao {
+                padding: 0.875rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo" style="display: flex; align-items: center; gap: 12px;">
+                <a href="../index.html" style="text-decoration: none; display: flex; align-items: center; gap: 12px;">
+                    <img src="../imagens/logo.jpg" alt="NPJ Logo" style="height: 45px; width: auto;">
+                    <span class="company-name" id="companyName">NPJ</span>
+                </a>
+            </div>
+            <nav class="nav">
+                <a href="../index.html" class="nav-link">Home</a>
+                <a href="galeria.html" class="nav-link">Portfólio</a>
+                <a href="sobre-drywall.html" class="nav-link">Sobre</a>
+                <a href="historia.html" class="nav-link">Minha Jornada</a>
+                <a href="contato.html" class="nav-link active">Calculadora</a>
+            </nav>
+            <button class="nav-toggle" id="navToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <section class="container" style="padding: 3rem 1.5rem;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Calculadora de Material</h1>
+        <p style="font-size: 1.1rem; color: #6b7280; margin-bottom: 2rem;">
+            Calcule a quantidade exata de materiais necessários para seu projeto
+        </p>
+
+        <!-- TAB FORRO -->
+        <div id="forro" class="tab-content active">
+            <div class="calculator-form">
+                <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: #333;">Calculadora de Forro</h2>
+
+                <div class="form-group">
+                    <label for="forro-comprimento">Comprimento (metros)</label>
+                    <input type="number" id="forro-comprimento" placeholder="Ex: 5" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="forro-largura">Largura (metros)</label>
+                    <input type="number" id="forro-largura" placeholder="Ex: 4" step="0.01">
+                </div>
+
+                <div class="buttons-group">
+                    <button class="btn-calcular" onclick="calcularForro()">Calcular Material</button>
+                    <button class="btn-limpar" onclick="limparForro()">Limpar</button>
+                </div>
+
+                <div id="resultado-forro"></div>
+            </div>
+        </div>
+
+        <!-- CALCULADORA CAIXOTE -->
+        <div id="caixote" style="margin-top: 3rem;">
+            <div class="calculator-form">
+                <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: #333;">Calculadora de Caixote Linear</h2>
+
+                <div class="form-group">
+                    <label for="caixote-dimensao1">Dimensão 1 (metros)</label>
+                    <input type="number" id="caixote-dimensao1" placeholder="Ex: 0.30" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="caixote-dimensao2">Dimensão 2 (metros)</label>
+                    <input type="number" id="caixote-dimensao2" placeholder="Ex: 0.40" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="caixote-altura">Altura (metros)</label>
+                    <input type="number" id="caixote-altura" placeholder="Ex: 3" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="caixote-tipo">Tipo de Caixote</label>
+                    <select id="caixote-tipo" style="width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                        <option value="L">Caixote em L</option>
+                        <option value="U">Caixote em U</option>
+                    </select>
+                </div>
+
+                <div class="buttons-group">
+                    <button class="btn-calcular" onclick="calcularCaixote()">Calcular Material</button>
+                    <button class="btn-limpar" onclick="limparCaixote()">Limpar</button>
+                </div>
+
+                <div id="resultado-caixote"></div>
+            </div>
+        </div>
+
+        <!-- CALCULADORA PAREDE -->
+        <div id="parede" style="margin-top: 3rem;">
+            <div class="calculator-form">
+                <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: #333;">Calculadora de Parede</h2>
+
+                <div class="form-group">
+                    <label for="parede-largura">Largura (metros)</label>
+                    <input type="number" id="parede-largura" placeholder="Ex: 6" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label for="parede-altura">Altura (metros)</label>
+                    <input type="number" id="parede-altura" placeholder="Ex: 2.90" step="0.01">
+                </div>
+
+                <div class="buttons-group">
+                    <button class="btn-calcular" onclick="calcularParede()">Calcular Material</button>
+                    <button class="btn-limpar" onclick="limparParede()">Limpar</button>
+                </div>
+
+                <div id="resultado-parede"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL PARA IMAGEM DO RESULTADO -->
+    <div id="modalResultado" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="fecharModal()">&times;</span>
+            <h2 style="color: #333; margin-bottom: 1.5rem;">Sua Cotação</h2>
+            <div id="imagemResultado"></div>
+
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e5e7eb;">
+                <p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Para enviar a cotação, digite seu número:</p>
+                <div class="form-group">
+                    <input type="tel" id="telefonePessoa" placeholder="(11) 99999-9999" style="width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem; flex-direction: column;">
+                <button class="btn-acao btn-download" onclick="baixarImagem()">
+                    📥 Baixar Orçamento
+                </button>
+                <button class="btn-acao btn-whatsapp" onclick="abrirWhatsApp()">
+                    💬 Enviar pelo WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTATO RÁPIDO -->
+    <section class="contact-quick">
+        <div class="container">
+            <h2>Fale Conosco</h2>
+            <div class="contact-buttons">
+                <a href="tel:+5511947999217" class="contact-btn phone">
+                    <span class="icon">📱</span>
+                    <span>(11) 94799-9217</span>
+                </a>
+                <a href="https://wa.me/5511947999217" target="_blank" class="contact-btn whatsapp">
+                    <span class="icon">💬</span>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 <span id="companyNameFooter">NPJ</span> Drywall. Todos os direitos reservados.</p>
+            <p class="seo-text">Especialista em soluções de drywall, gesso e revestimentos.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/script.js"></script>
+    <script>
+function calcularForro() {
+            try {
+                const comprimento = parseFloat(document.getElementById('forro-comprimento').value);
+                const largura = parseFloat(document.getElementById('forro-largura').value);
+
+                if (!comprimento || !largura || comprimento <= 0 || largura <= 0) {
+                    document.getElementById('resultado-forro').innerHTML = '<p style="color: #dc2626; font-weight: 600;">Digite valores válidos para comprimento e largura</p>';
+                    return;
+                }
+
+                const areaTotalForro = comprimento * largura;
+
+                // Cálculos para forro
+                const areaPlaca = 1.80 * 1.20;
+                const quantidadePlacas = areaTotalForro / areaPlaca;
+
+                // F530 - Perfil Guia
+                const comprimentoF530 = 3;
+                const larguraF530 = 0.60;
+                const metrosF530 = areaTotalForro / larguraF530;
+                const barrasF530 = Math.ceil(metrosF530 / comprimentoF530);
+
+                // Tabica/Cantoneira
+                const perimetroForro = 2 * (comprimento + largura);
+                const quantidadeTabica = Math.ceil(perimetroForro / 3);
+
+                // Regulador e Estirante (conforme desenho: 1 a cada 1.2m² + 5% margem)
+                const reguladores = Math.ceil((areaTotalForro / 1.2) * 1.05);
+
+                // Parafusos GN25
+                const quantidadeParafusos = Math.ceil(quantidadePlacas * 20);
+                const caixasParafusos = Math.ceil(quantidadeParafusos / 1000);
+
+                // Fita Telada
+                const quantidadeFilasTelada = Math.ceil((metrosF530 * 3) / 90);
+
+                // Gesso em Pó
+                const quilosGessoTotal = (areaTotalForro * 40) / 120;
+                const sacosGesso = Math.ceil(quilosGessoTotal / 40);
+                let descricaoGesso = quilosGessoTotal.toFixed(1) + ' kg';
+                if (sacosGesso > 1) {
+                    descricaoGesso += ' (' + sacosGesso + ' sacos de 40kg)';
+                } else {
+                    descricaoGesso += ' (1 saco de 40kg)';
+                }
+
+                // Massa para Drywall (escolher tamanho automaticamente)
+                const quilosMassaTotal = (areaTotalForro * 0.5);
+                let descricaoMassa = '';
+                if (quilosMassaTotal <= 15) {
+                    descricaoMassa = '1 balde de 15kg';
+                } else if (quilosMassaTotal <= 30) {
+                    descricaoMassa = '1 balde de 30kg';
+                } else {
+                    const baldes30kg = Math.ceil(quilosMassaTotal / 30);
+                    descricaoMassa = quilosMassaTotal.toFixed(1) + ' kg (' + baldes30kg + ' baldes de 30kg)';
+                }
+
+                // Fixadores
+                const buchasParafuso6mm = (reguladores * 1) + (quantidadeTabica * 5);
+                const pacotesPrego = Math.ceil(buchasParafuso6mm / 100);
+
+                let html = '<div class="resultado">';
+                html += '<h3 style="font-size: 1.3rem; margin-bottom: 1.5rem; color: #333;">Material Necessário</h3>';
+                html += '<div class="resultado-item"><div class="resultado-label">Placas de Gesso Acartonado (1.80x1.20)</div><div class="resultado-valor">' + quantidadePlacas.toFixed(2) + ' placas</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Perfil Guia F530 (barra com 3m)</div><div class="resultado-valor">' + barrasF530 + ' barras (' + metrosF530.toFixed(2) + ' metros)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Tabica/Cantoneira</div><div class="resultado-valor">' + quantidadeTabica + ' barras (3m)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Parafusos GN25 (placa)</div><div class="resultado-valor">' + quantidadeParafusos + ' un. (' + caixasParafusos + ' caixa' + (caixasParafusos > 1 ? 's' : '') + ' de 1000)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Bucha + Parafuso 6mm</div><div class="resultado-valor">' + buchasParafuso6mm + ' un. (' + pacotesPrego + ' pacote' + (pacotesPrego > 1 ? 's' : '') + ' de 100)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Prego de Aço (pacote com 100)</div><div class="resultado-valor">' + pacotesPrego + ' pacote' + (pacotesPrego > 1 ? 's' : '') + '</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Regulador e Estirante</div><div class="resultado-valor">' + reguladores + ' unidades</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Fita Telada</div><div class="resultado-valor">' + quantidadeFilasTelada + ' rolos (90m)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Gesso em Pó - Quantos kilos vai usar</div><div class="resultado-valor">' + descricaoGesso + '</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Massa para Drywall</div><div class="resultado-valor">' + descricaoMassa + '</div></div>';
+                html += '</div>';
+
+                html += '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(212, 165, 48, 0.2); text-align: center;">';
+                html += '<p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Quer enviar este orçamento?</p>';
+                html += '<button onclick="gerarImagemResultado(\'forro\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Enviar pelo WhatsApp</button>';
+                html += '</div>';
+
+                document.getElementById('resultado-forro').innerHTML = html;
+            } catch (error) {
+                document.getElementById('resultado-forro').innerHTML = '<p style="color: #dc2626; font-weight: 600;">Erro ao calcular. Verifique os valores digitados.</p>';
+            }
+        }
+
+        function limparForro() {
+            document.getElementById('forro-comprimento').value = '';
+            document.getElementById('forro-largura').value = '';
+            document.getElementById('resultado-forro').innerHTML = '';
+        }
+
+        function calcularParede() {
+            try {
+                const largura = parseFloat(document.getElementById('parede-largura').value);
+                const altura = parseFloat(document.getElementById('parede-altura').value);
+
+                if (!largura || !altura || largura <= 0 || altura <= 0) {
+                    document.getElementById('resultado-parede').innerHTML = '<p style="color: #dc2626; font-weight: 600;">Digite valores válidos para largura e altura</p>';
+                    return;
+                }
+
+                const areaTotalParede = largura * altura;
+
+                // Placas de Gesso Acartonado (1.80 x 1.20)
+                const areaPlaca = 1.80 * 1.20;
+                const placasPerSide = Math.ceil(areaTotalParede / areaPlaca);
+                const totalPlacas = placasPerSide * 2;
+
+                // Guias F530 (3 metros cada barra)
+                const guiasPerComprimento = Math.ceil(largura / 3);
+                const totalGuias = guiasPerComprimento * 2;
+                const metrosGuias = totalGuias * 3;
+
+                // Montantes F530 (espaçamento de 0.60m)
+                const montantes = Math.ceil(largura / 0.60);
+
+                // Parafusos GN25 (20 por placa)
+                const quantidadeParafusos = Math.ceil(totalPlacas * 20);
+                const caixasParafusos = Math.ceil(quantidadeParafusos / 1000);
+
+                // Buchas + Parafuso 6mm (5 para cada guia e montante)
+                const buchasParafuso6mm = (totalGuias + montantes) * 5;
+                const pacotesBuchas = Math.ceil(buchasParafuso6mm / 100);
+
+                // Fita Telada
+                const quantidadeFilasTelada = Math.ceil((metrosGuias * 2) / 90);
+
+                // Gesso em Pó
+                const quilosGessoTotal = (areaTotalParede * 40) / 120;
+                const sacosGesso = Math.ceil(quilosGessoTotal / 40);
+                let descricaoGesso = quilosGessoTotal.toFixed(1) + ' kg';
+                if (sacosGesso > 1) {
+                    descricaoGesso += ' (' + sacosGesso + ' sacos de 40kg)';
+                } else {
+                    descricaoGesso += ' (1 saco de 40kg)';
+                }
+
+                // Massa para Drywall
+                const quilosMassaTotal = (areaTotalParede * 0.5);
+                let descricaoMassa = '';
+                if (quilosMassaTotal <= 15) {
+                    descricaoMassa = '1 balde de 15kg';
+                } else if (quilosMassaTotal <= 30) {
+                    descricaoMassa = '1 balde de 30kg';
+                } else {
+                    const baldes30kg = Math.ceil(quilosMassaTotal / 30);
+                    descricaoMassa = quilosMassaTotal.toFixed(1) + ' kg (' + baldes30kg + ' baldes de 30kg)';
+                }
+
+                let html = '<div class="resultado">';
+                html += '<h3 style="font-size: 1.3rem; margin-bottom: 1.5rem; color: #333;">Material Necessário</h3>';
+                html += '<div class="resultado-item"><div class="resultado-label">Placas de Gesso Acartonado (1.80x1.20)</div><div class="resultado-valor">' + totalPlacas + ' placas</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Guias F530 (barra com 3m)</div><div class="resultado-valor">' + totalGuias + ' barras (' + metrosGuias + ' metros)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Montantes (espaçamento 0.60m)</div><div class="resultado-valor">' + montantes + ' unidades</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Parafusos GN25 (placa)</div><div class="resultado-valor">' + quantidadeParafusos + ' un. (' + caixasParafusos + ' caixa' + (caixasParafusos > 1 ? 's' : '') + ' de 1000)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Bucha + Parafuso 6mm</div><div class="resultado-valor">' + buchasParafuso6mm + ' un. (' + pacotesBuchas + ' pacote' + (pacotesBuchas > 1 ? 's' : '') + ' de 100)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Fita Telada</div><div class="resultado-valor">' + quantidadeFilasTelada + ' rolos (90m)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Gesso em Pó - Quantos kilos vai usar</div><div class="resultado-valor">' + descricaoGesso + '</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Massa para Drywall</div><div class="resultado-valor">' + descricaoMassa + '</div></div>';
+                html += '</div>';
+
+                html += '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(212, 165, 48, 0.2); text-align: center;">';
+                html += '<p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Quer enviar este orçamento?</p>';
+                html += '<button onclick="gerarImagemResultado(\'parede\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Enviar pelo WhatsApp</button>';
+                html += '</div>';
+
+                document.getElementById('resultado-parede').innerHTML = html;
+            } catch (error) {
+                document.getElementById('resultado-parede').innerHTML = '<p style="color: #dc2626; font-weight: 600;">Erro ao calcular. Verifique os valores digitados.</p>';
+            }
+        }
+
+        function limparParede() {
+            document.getElementById('parede-largura').value = '';
+            document.getElementById('parede-altura').value = '';
+            document.getElementById('resultado-parede').innerHTML = '';
+        }
+
+        function calcularCaixote() {
+            try {
+                const dimensao1 = parseFloat(document.getElementById('caixote-dimensao1').value);
+                const dimensao2 = parseFloat(document.getElementById('caixote-dimensao2').value);
+                const altura = parseFloat(document.getElementById('caixote-altura').value);
+                const tipo = document.getElementById('caixote-tipo').value;
+
+                if (!dimensao1 || !dimensao2 || !altura || dimensao1 <= 0 || dimensao2 <= 0 || altura <= 0) {
+                    document.getElementById('resultado-caixote').innerHTML = '<p style="color: #dc2626; font-weight: 600;">Digite valores válidos para dimensões e altura</p>';
+                    return;
+                }
+
+                // Placas de gesso
+                const area1 = dimensao1 * altura;
+                const area2 = dimensao2 * altura;
+                const areaTotal = area1 + area2;
+                const areaPlaca = 2.16;
+                const totalPlacas = Math.ceil(areaTotal / areaPlaca);
+
+                // Cantoneiras (barras de 3 metros)
+                const cantoneirasCaixote = tipo === 'L' ? 4 : 5;
+
+                // Buchas + Parafuso 6mm (5 por cantoneira)
+                const buchasParafuso6mm = cantoneirasCaixote * 5;
+                const pacotesBuchas = Math.ceil(buchasParafuso6mm / 100);
+
+                // Parafusos GN25 (20 por placa)
+                const parafusosGN25 = totalPlacas * 20;
+                const caixasParafusos = Math.ceil(parafusosGN25 / 1000);
+
+                // Fita Telada (soma dos cantos)
+                let metrosFita;
+                if (tipo === 'L') {
+                    // L: dimensão1 + dimensão2 + altura
+                    metrosFita = (dimensao1 + dimensao2) + altura;
+                } else {
+                    // U: dimensão1 + dimensão2 + (altura × 2)
+                    metrosFita = (dimensao1 + dimensao2) + (altura * 2);
+                }
+                const rolosFita = Math.ceil(metrosFita / 100);
+
+                // Gesso em Pó
+                const quilosGessoTotal = (areaTotal * 40) / 120;
+                const sacosGesso = Math.ceil(quilosGessoTotal / 40);
+                let descricaoGesso = quilosGessoTotal.toFixed(1) + ' kg';
+                if (sacosGesso > 1) {
+                    descricaoGesso += ' (' + sacosGesso + ' sacos de 40kg)';
+                } else {
+                    descricaoGesso += ' (1 saco de 40kg)';
+                }
+
+                // Massa para Drywall
+                const quilosMassaTotal = (areaTotal * 0.5);
+                let descricaoMassa = '';
+                if (quilosMassaTotal <= 15) {
+                    descricaoMassa = '1 balde de 15kg';
+                } else if (quilosMassaTotal <= 30) {
+                    descricaoMassa = '1 balde de 30kg';
+                } else {
+                    const baldes30kg = Math.ceil(quilosMassaTotal / 30);
+                    descricaoMassa = quilosMassaTotal.toFixed(1) + ' kg (' + baldes30kg + ' baldes de 30kg)';
+                }
+
+                let html = '<div class="resultado">';
+                html += '<h3 style="font-size: 1.3rem; margin-bottom: 1.5rem; color: #333;">Material Necessário</h3>';
+                html += '<div class="resultado-item"><div class="resultado-label">Placas de Gesso Acartonado (1.80x1.20)</div><div class="resultado-valor">' + totalPlacas + ' placas</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Cantoneiras (barra com 3m)</div><div class="resultado-valor">' + cantoneirasCaixote + ' barras</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Parafusos GN25 (placa)</div><div class="resultado-valor">' + parafusosGN25 + ' un. (' + caixasParafusos + ' caixa' + (caixasParafusos > 1 ? 's' : '') + ' de 1000)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Bucha + Parafuso 6mm</div><div class="resultado-valor">' + buchasParafuso6mm + ' un. (' + pacotesBuchas + ' pacote' + (pacotesBuchas > 1 ? 's' : '') + ' de 100)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Fita Telada</div><div class="resultado-valor">' + metrosFita.toFixed(2) + ' metros (' + rolosFita + ' rolo' + (rolosFita > 1 ? 's' : '') + ' de 100m)</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Gesso em Pó - Quantos kilos vai usar</div><div class="resultado-valor">' + descricaoGesso + '</div></div>';
+                html += '<div class="resultado-item"><div class="resultado-label">Massa para Drywall</div><div class="resultado-valor">' + descricaoMassa + '</div></div>';
+                html += '</div>';
+
+                html += '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(212, 165, 48, 0.2); text-align: center;">';
+                html += '<p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Quer enviar este orçamento?</p>';
+                html += '<button onclick="gerarImagemResultado(\'caixote\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Enviar pelo WhatsApp</button>';
+                html += '</div>';
+
+                document.getElementById('resultado-caixote').innerHTML = html;
+            } catch (error) {
+                document.getElementById('resultado-caixote').innerHTML = '<p style="color: #dc2626; font-weight: 600;">Erro ao calcular. Verifique os valores digitados.</p>';
+            }
+        }
+
+        function limparCaixote() {
+            document.getElementById('caixote-dimensao1').value = '';
+            document.getElementById('caixote-dimensao2').value = '';
+            document.getElementById('caixote-altura').value = '';
+            document.getElementById('caixote-tipo').value = 'L';
+            document.getElementById('resultado-caixote').innerHTML = '';
+        }
+
+        async function gerarImagemResultado(tipo) {
+            try {
+                const elementoResultado = document.getElementById('resultado-' + tipo);
+                if (!elementoResultado.innerHTML) {
+                    alert('Calcule um resultado primeiro');
+                    return;
+                }
+
+                // Armazenar o tipo de cálculo para usar depois
+                window.tipoCalculoAtual = tipo;
+
+                // Extrair dados do resultado para a mensagem
+                const itens = elementoResultado.querySelectorAll('.resultado-item');
+                let dadosCalculo = [];
+                itens.forEach(item => {
+                    const label = item.querySelector('.resultado-label').textContent;
+                    const valor = item.querySelector('.resultado-valor').textContent;
+                    dadosCalculo.push(label + ': ' + valor);
+                });
+                window.dadosCalculoAtual = dadosCalculo;
+
+                // Criar um elemento temporário com o resultado + logo
+                const tempDiv = document.createElement('div');
+                tempDiv.style.cssText = 'position: absolute; left: -9999px; width: 800px; background: white; padding: 2rem; border-radius: 12px; font-family: Arial, sans-serif;';
+
+                tempDiv.innerHTML = elementoResultado.innerHTML;
+
+                // Adicionar marca d'água com o logo
+                const logoDiv = document.createElement('div');
+                logoDiv.style.cssText = 'text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e5e7eb;';
+                logoDiv.innerHTML = '<div style="color: #d4a530; font-size: 1.5rem; margin-bottom: 0.5rem; font-weight: bold;">NPJ</div><p style="color: #999; font-size: 0.85rem; margin: 0;">Especialista em Soluções de Drywall e Gesso<br>WhatsApp: (11) 94799-9217</p>';
+
+                tempDiv.appendChild(logoDiv);
+                document.body.appendChild(tempDiv);
+
+                // Converter para imagem
+                const canvas = await html2canvas(tempDiv, {
+                    backgroundColor: '#ffffff',
+                    scale: 2
+                });
+
+                // Remover elemento temporário
+                document.body.removeChild(tempDiv);
+
+                // Mostrar no modal
+                const imagemResultado = document.getElementById('imagemResultado');
+                imagemResultado.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = canvas.toDataURL('image/png');
+                img.style.width = '100%';
+                img.style.borderRadius = '8px';
+                img.className = 'resultado-image';
+                imagemResultado.appendChild(img);
+
+                // Armazenar canvas para download
+                window.canvasAtual = canvas;
+
+                // Abrir modal
+                document.getElementById('modalResultado').classList.add('show');
+            } catch (error) {
+                console.error('Erro ao gerar imagem:', error);
+                alert('Erro ao gerar imagem. Tente novamente.');
+            }
+        }
+
+        function fecharModal() {
+            document.getElementById('modalResultado').classList.remove('show');
+        }
+
+        function baixarImagem() {
+            if (!window.canvasAtual) {
+                alert('Nenhuma imagem para baixar');
+                return;
+            }
+
+            try {
+                // Para desktop e navegadores modernos
+                const canvas = window.canvasAtual;
+                const dataUrl = canvas.toDataURL('image/png');
+
+                // Criar blob a partir do canvas
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'orcamento-npj-' + new Date().getTime() + '.png';
+
+                    // Adicionar temporariamente ao DOM para forçar download em iOS
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    // Limpar URL do objeto
+                    setTimeout(() => URL.revokeObjectURL(url), 100);
+                }, 'image/png');
+
+                // Feedback visual
+                alert('Orçamento baixado com sucesso! 📥\nA imagem foi salva em seus downloads.');
+            } catch (error) {
+                console.error('Erro ao baixar:', error);
+                // Fallback para método simples
+                const link = document.createElement('a');
+                link.href = window.canvasAtual.toDataURL('image/png');
+                link.download = 'orcamento-npj-' + new Date().getTime() + '.png';
+                link.click();
+            }
+        }
+
+        function abrirWhatsApp() {
+            const telefone = document.getElementById('telefonePessoa').value.trim();
+
+            if (!telefone) {
+                alert('Por favor, digite seu número de telefone');
+                return;
+            }
+
+            // Remover caracteres não numéricos
+            const telefoneLimpo = telefone.replace(/\D/g, '');
+
+            // Validar se tem pelo menos 10 dígitos
+            if (telefoneLimpo.length < 10) {
+                alert('Por favor, digite um número válido');
+                return;
+            }
+
+            // Se não começa com 55 (código Brasil), adiciona
+            let numeroWhatsApp = telefoneLimpo;
+            if (!numeroWhatsApp.startsWith('55')) {
+                numeroWhatsApp = '55' + numeroWhatsApp;
+            }
+
+            // Construir mensagem com dados do cálculo
+            let mensagemTexto = 'Olá\n\n';
+            mensagemTexto += 'Aqui está o cálculo do material para seu projeto:\n\n';
+
+            if (window.dadosCalculoAtual && window.dadosCalculoAtual.length > 0) {
+                mensagemTexto += 'Materiais Necessários:\n';
+                window.dadosCalculoAtual.forEach(item => {
+                    mensagemTexto += '• ' + item + '\n';
+                });
+                mensagemTexto += '\n';
+            }
+
+            mensagemTexto += 'Obrigado';
+
+            const mensagem = encodeURIComponent(mensagemTexto);
+            window.open('https://wa.me/' + numeroWhatsApp + '?text=' + mensagem, '_blank');
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalResultado');
+            if (event.target == modal) {
+                fecharModal();
+            }
+        }
+    </script>
+</body>
+</html>
