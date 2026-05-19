@@ -1,0 +1,20 @@
+# Robots.txt para NPJ Drywall
+# Permite que os buscadores (Google, Bing, etc) rastreiem o site
+
+User-agent: *
+Allow: /
+Allow: /pages/
+Allow: /css/
+Allow: /js/
+Allow: /imagens/
+
+# Bloqueia pastas desnecessárias (se existissem)
+Disallow: /admin/
+Disallow: /.git/
+Disallow: /node_modules/
+
+# Sitemap
+Sitemap: https://www.npjdrywall.com.br/sitemap.xml
+
+# Atraso entre requisições (em segundos)
+Crawl-delay: 1
