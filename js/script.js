@@ -39,7 +39,7 @@ function updatePhoneLinks() {
     // Atualizar telefone direto
     const phoneLink = document.querySelector('a[href^="tel:"]');
     if (phoneLink && CONFIG.contact.phoneLink) {
-        phoneLink.href = `tel:+${CONFIG.contact.phoneLink}`;
+        phoneLink.href = `tel:${CONFIG.contact.phoneLink}`;
         phoneLink.querySelector('span:last-child').textContent = CONFIG.contact.phone;
     }
 
