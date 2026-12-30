@@ -413,20 +413,36 @@ body {
     font-size: 0.95rem;
 }
 
+.footer a {
+    color: #1f2937;
+    text-decoration: underline;
+}
+
 .seo-text {
-    color: #555555;
+    color: #1f2937;
     font-size: 0.85rem;
 }
 
 /* ============================================
-   RESPONSIVO - TABLETS
+   BLOCO STEEL FRAME DA HOME
    ============================================ */
 
-@media (max-width: 768px) {
+.steel-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+}
+
+/* ============================================
+   RESPONSIVO - MENU
+   ============================================ */
+
+@media (max-width: 1000px) {
     .nav {
         display: none;
         position: absolute;
-        top: 70px;
+        top: 100%;
         left: 0;
         right: 0;
         background: white;
@@ -442,6 +458,16 @@ body {
 
     .nav-toggle {
         display: flex;
+    }
+}
+
+/* ============================================
+   RESPONSIVO - TABLETS
+   ============================================ */
+
+@media (max-width: 768px) {
+    .steel-block {
+        grid-template-columns: 1fr;
     }
 
     .hero {
