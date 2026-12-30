@@ -39,14 +39,15 @@ function updatePhoneLinks() {
     // Atualizar telefone direto
     const phoneLink = document.querySelector('a[href^="tel:"]');
     if (phoneLink && CONFIG.contact.phoneLink) {
-        phoneLink.href = `tel:+${CONFIG.contact.phoneLink}`;
+        phoneLink.href = `tel:${CONFIG.contact.phoneLink}`;
         phoneLink.querySelector('span:last-child').textContent = CONFIG.contact.phone;
     }
 
-    // Atualizar WhatsApp
-    const whatsappLink = document.querySelector('a[href*="wa.me"]');
-    if (whatsappLink && CONFIG.contact.whatsapp) {
-        whatsappLink.href = `https://wa.me/${CONFIG.contact.whatsapp}?text=Olá! Gostaria de solicitar um orçamento.`;
+    // Atualizar WhatsApp — apenas o botão da seção Fale Conosco;
+    // links com mensagem específica de serviço ficam intactos.
+    const contactWa = document.querySelector('.contact-quick a[href*="wa.me"]');
+    if (contactWa && CONFIG.contact.whatsapp) {
+        contactWa.href = `https://wa.me/${CONFIG.contact.whatsapp}`;
     }
 
     // Atualizar Instagram

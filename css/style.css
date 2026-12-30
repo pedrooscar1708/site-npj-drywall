@@ -413,20 +413,36 @@ body {
     font-size: 0.95rem;
 }
 
+.footer a {
+    color: #1f2937;
+    text-decoration: underline;
+}
+
 .seo-text {
-    color: #555555;
+    color: #1f2937;
     font-size: 0.85rem;
 }
 
 /* ============================================
-   RESPONSIVO - TABLETS
+   BLOCO STEEL FRAME DA HOME
    ============================================ */
 
-@media (max-width: 768px) {
+.steel-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
+}
+
+/* ============================================
+   RESPONSIVO - MENU
+   ============================================ */
+
+@media (max-width: 1000px) {
     .nav {
         display: none;
         position: absolute;
-        top: 70px;
+        top: 100%;
         left: 0;
         right: 0;
         background: white;
@@ -442,6 +458,16 @@ body {
 
     .nav-toggle {
         display: flex;
+    }
+}
+
+/* ============================================
+   RESPONSIVO - TABLETS
+   ============================================ */
+
+@media (max-width: 768px) {
+    .steel-block {
+        grid-template-columns: 1fr;
     }
 
     .hero {
@@ -525,5 +551,42 @@ body {
     * {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+/* ============================================
+   BOTÃO FLUTUANTE WHATSAPP
+   ============================================ */
+.wa-floating {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    background: #25d366;
+    color: #fff;
+    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.45);
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.wa-floating:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.55);
+}
+@media (max-width: 768px) {
+    .wa-floating {
+        bottom: 16px;
+        right: 16px;
+        width: 50px;
+        height: 50px;
+    }
+    .wa-floating svg {
+        width: 24px;
+        height: 24px;
     }
 }
