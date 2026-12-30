@@ -382,9 +382,13 @@
             <div id="imagemResultado"></div>
 
             <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e5e7eb;">
-                <p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Para enviar a cotação, digite seu número:</p>
                 <div class="form-group">
-                    <input type="tel" id="telefonePessoa" placeholder="(11) 99999-9999" style="width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    <label for="nomeVisitante">Nome (opcional)</label>
+                    <input type="text" id="nomeVisitante" maxlength="60" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="localVisitante">Bairro/cidade (opcional)</label>
+                    <input type="text" id="localVisitante" maxlength="60" autocomplete="off">
                 </div>
             </div>
 
@@ -393,7 +397,7 @@
                     📥 Baixar Orçamento
                 </button>
                 <button class="btn-acao btn-whatsapp" onclick="abrirWhatsApp()">
-                    💬 Enviar pelo WhatsApp
+                    💬 Pedir orçamento pelo WhatsApp
                 </button>
             </div>
         </div>
@@ -511,7 +515,7 @@ function calcularForro() {
 
                 html += '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(212, 165, 48, 0.2); text-align: center;">';
                 html += '<p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Quer enviar este orçamento?</p>';
-                html += '<button onclick="gerarImagemResultado(\'forro\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Enviar pelo WhatsApp</button>';
+                html += '<button onclick="gerarImagemResultado(\'forro\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Pedir orçamento pelo WhatsApp</button>';
                 html += '</div>';
 
                 document.getElementById('resultado-forro').innerHTML = html;
@@ -598,7 +602,7 @@ function calcularForro() {
 
                 html += '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(212, 165, 48, 0.2); text-align: center;">';
                 html += '<p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Quer enviar este orçamento?</p>';
-                html += '<button onclick="gerarImagemResultado(\'parede\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Enviar pelo WhatsApp</button>';
+                html += '<button onclick="gerarImagemResultado(\'parede\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Pedir orçamento pelo WhatsApp</button>';
                 html += '</div>';
 
                 document.getElementById('resultado-parede').innerHTML = html;
@@ -689,7 +693,7 @@ function calcularForro() {
 
                 html += '<div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid rgba(212, 165, 48, 0.2); text-align: center;">';
                 html += '<p style="color: #333; font-weight: 600; margin-bottom: 1rem;">Quer enviar este orçamento?</p>';
-                html += '<button onclick="gerarImagemResultado(\'caixote\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Enviar pelo WhatsApp</button>';
+                html += '<button onclick="gerarImagemResultado(\'caixote\')" style="display: inline-block; background: #25D366; color: white; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 1rem;">Pedir orçamento pelo WhatsApp</button>';
                 html += '</div>';
 
                 document.getElementById('resultado-caixote').innerHTML = html;
@@ -815,44 +819,17 @@ function calcularForro() {
         }
 
         function abrirWhatsApp() {
-            const telefone = document.getElementById('telefonePessoa').value.trim();
+            const nome = document.getElementById('nomeVisitante').value.trim();
+            const local = document.getElementById('localVisitante').value.trim();
+            const tipos = { forro: 'Forro', parede: 'Parede', caixote: 'Caixote' };
 
-            if (!telefone) {
-                alert('Por favor, digite seu número de telefone');
-                return;
-            }
+            const linhas = ['Olá! Fiz um cálculo no site e quero um orçamento.', ''];
+            if (nome) linhas.push('Nome: ' + nome);
+            if (local) linhas.push('Bairro/cidade: ' + local);
+            linhas.push('Cálculo: ' + tipos[window.tipoCalculoAtual], '', 'Materiais:');
+            window.dadosCalculoAtual.forEach(item => linhas.push('• ' + item));
 
-            // Remover caracteres não numéricos
-            const telefoneLimpo = telefone.replace(/\D/g, '');
-
-            // Validar se tem pelo menos 10 dígitos
-            if (telefoneLimpo.length < 10) {
-                alert('Por favor, digite um número válido');
-                return;
-            }
-
-            // Se não começa com 55 (código Brasil), adiciona
-            let numeroWhatsApp = telefoneLimpo;
-            if (!numeroWhatsApp.startsWith('55')) {
-                numeroWhatsApp = '55' + numeroWhatsApp;
-            }
-
-            // Construir mensagem com dados do cálculo
-            let mensagemTexto = 'Olá\n\n';
-            mensagemTexto += 'Aqui está o cálculo do material para seu projeto:\n\n';
-
-            if (window.dadosCalculoAtual && window.dadosCalculoAtual.length > 0) {
-                mensagemTexto += 'Materiais Necessários:\n';
-                window.dadosCalculoAtual.forEach(item => {
-                    mensagemTexto += '• ' + item + '\n';
-                });
-                mensagemTexto += '\n';
-            }
-
-            mensagemTexto += 'Obrigado';
-
-            const mensagem = encodeURIComponent(mensagemTexto);
-            window.open('https://wa.me/' + numeroWhatsApp + '?text=' + mensagem, '_blank');
+            window.open('https://wa.me/' + CONFIG.contact.whatsapp + '?text=' + encodeURIComponent(linhas.join('\n')), '_blank');
         }
 
         // Fechar modal ao clicar fora
